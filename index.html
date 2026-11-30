@@ -98,7 +98,7 @@ footer a{color:#a9a4dd}
 <script>
 /* Appli déjà installée : on masque le bouton d'installation */
 (function(){try{
-  var app=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true||String(document.referrer).indexOf('android-app://')===0;
+  var app=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
   if(app){var b=document.getElementById('inst'); if(b) b.style.display='none';}
 }catch(e){}})();
 </script>
