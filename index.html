@@ -45,6 +45,26 @@ footer a{color:#a9a4dd}
 @keyframes pulseinst{0%{box-shadow:0 0 0 0 rgba(29,158,117,.7)}70%{box-shadow:0 0 0 16px rgba(29,158,117,0)}100%{box-shadow:0 0 0 0 rgba(29,158,117,0)}}
 @media (prefers-reduced-motion:reduce){.btn.inst{animation:none}}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
+/* Téléphone tenu droit : tout est visible sans défiler (barre de jeu fixe en bas) */
+@media (max-width:700px) and (orientation:portrait){
+  body{padding:12px 14px 92px;min-height:100vh}
+  main{gap:10px}
+  .logo{width:46px;height:46px;border-radius:12px}
+  h1{font-size:1.8rem}
+  .video{order:2}
+  .boutons{order:3}
+  a.plus{order:4;padding:4px}
+  .accroche{order:5;font-size:.95rem}
+  .video.vert{height:clamp(280px,calc(100vh - 260px),560px)}
+  .btn.solo,.btn.ligne{position:fixed;bottom:12px;width:calc(50% - 21px);flex:none;min-height:58px;padding:8px 10px;font-size:1.02rem;z-index:6}
+  .btn.solo small,.btn.ligne small{display:none}
+  .btn.solo{inset-inline-start:14px}
+  .btn.ligne{inset-inline-end:14px}
+  .btn.inst{min-height:56px;padding:8px 12px;font-size:1.1rem}
+  .btn.inst small{font-size:.74rem}
+  body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:86px;background:linear-gradient(to top,#0A0818 80%,rgba(10,8,24,0));z-index:5;pointer-events:none}
+}
+@supports (height:1svh){@media (max-width:700px) and (orientation:portrait){.video.vert{height:clamp(280px,calc(100svh - 260px),560px)}}}
 </style>
 </head>
 <body>
