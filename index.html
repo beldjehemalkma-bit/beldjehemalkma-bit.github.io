@@ -68,6 +68,19 @@ footer a{color:#a9a4dd}
   a.plus{grid-column:1 / -1;grid-row:4;padding:2px;font-size:.92rem}
   footer{margin-top:2px;font-size:.7rem}
 }
+/* Ordinateur / grand écran : les 3 boutons en haut, sous le titre, vidéo en dessous */
+@media (min-width:701px),(orientation:landscape){
+  body{padding-top:14px}
+  main{gap:14px}
+  .logo{order:1;width:60px;height:60px;border-radius:15px}
+  h1{order:2}
+  .accroche{order:3}
+  .boutons{order:4;flex-wrap:nowrap}
+  .btn.solo,.btn.ligne,.btn.inst{flex:1 1 0;min-height:64px;padding:10px 12px;font-size:1.1rem}
+  .btn.inst small{font-size:.78rem}
+  .video,.video.vert{order:5;width:min(100%,calc((100vh - 400px)*16/9));min-width:min(100%,600px)}
+  a.plus{order:6}
+}
 </style>
 </head>
 <body>
