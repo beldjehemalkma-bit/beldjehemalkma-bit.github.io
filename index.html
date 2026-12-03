@@ -54,13 +54,13 @@ footer a{color:#a9a4dd}
 @media (max-width:700px) and (orientation:portrait){
   body{padding:8px 12px 6px;height:var(--H,100vh);min-height:0;overflow-x:hidden}
   main{flex:1 1 auto;min-height:0;margin:0 auto;width:100%;max-width:none;display:grid;gap:8px;align-items:center;
-       grid-template-columns:1fr auto auto 1fr;grid-template-rows:auto minmax(0,1fr) auto auto}
+       grid-template-columns:1fr auto auto 1fr;grid-template-rows:auto auto minmax(0,1fr) auto}
   .logo{grid-column:2;grid-row:1;width:38px;height:38px;border-radius:10px;margin-right:10px}
   h1{grid-column:3;grid-row:1;font-size:1.7rem}
   .accroche{display:none}
-  .video,.video.vert{grid-column:1 / -1;grid-row:2;width:100%;height:100%;min-height:0;aspect-ratio:auto;align-self:stretch}
+  .video,.video.vert{grid-column:1 / -1;grid-row:3;width:100%;height:100%;min-height:0;aspect-ratio:auto;align-self:stretch}
   .video video{min-height:0}
-  .boutons{grid-column:1 / -1;grid-row:3;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .boutons{grid-column:1 / -1;grid-row:2;display:grid;grid-template-columns:1fr 1fr;gap:8px}
   .btn.solo,.btn.ligne{flex:none;min-height:50px;padding:6px 8px;font-size:1rem}
   .btn.solo small,.btn.ligne small{display:none}
   .btn.inst{grid-column:1 / -1;min-height:46px;padding:6px 10px;font-size:1.05rem}
