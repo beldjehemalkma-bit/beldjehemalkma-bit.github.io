@@ -68,18 +68,24 @@ footer a{color:#a9a4dd}
   a.plus{grid-column:1 / -1;grid-row:4;padding:2px;font-size:.92rem}
   footer{margin-top:2px;font-size:.7rem}
 }
-/* Ordinateur / grand écran : les 3 boutons en haut, sous le titre, vidéo en dessous */
+/* Ordinateur / grand écran : titre compact, les 3 boutons juste dessous, vidéo la plus grande possible */
 @media (min-width:701px),(orientation:landscape){
-  body{padding-top:14px}
-  main{gap:14px}
-  .logo{order:1;width:60px;height:60px;border-radius:15px}
-  h1{order:2}
-  .accroche{order:3}
-  .boutons{order:4;flex-wrap:nowrap}
-  .btn.solo,.btn.ligne,.btn.inst{flex:1 1 0;min-height:64px;padding:10px 12px;font-size:1.1rem}
-  .btn.inst small{font-size:.78rem}
-  .video,.video.vert{order:5;width:min(100%,calc((100vh - 400px)*16/9));min-width:min(100%,600px)}
-  a.plus{order:6}
+  body{padding:10px 18px 8px}
+  main{display:grid;grid-template-columns:1fr auto auto 1fr;gap:10px 12px;align-items:center;max-width:1000px}
+  .logo{grid-column:2;grid-row:1;width:46px;height:46px;border-radius:12px}
+  h1{grid-column:3;grid-row:1;font-size:2.2rem}
+  .accroche{display:none}
+  .boutons{grid-column:1 / -1;grid-row:3;flex-wrap:nowrap}
+  .btn.solo,.btn.ligne,.btn.inst{flex:1 1 0;min-height:58px;padding:8px 12px;font-size:1.05rem}
+  .btn.inst small{font-size:.74rem}
+  .video,.video.vert{grid-column:1 / -1;grid-row:4;justify-self:center;width:min(100%,calc((100vh - 200px)*16/9));min-width:min(100%,640px)}
+  a.plus{grid-column:1 / -1;grid-row:5;padding:2px}
+  .finvideo .btn{display:none}
+  .finvideo .rev{align-self:center;padding:12px 28px}
+}
+@media (min-width:701px) and (min-height:900px){
+  .accroche{display:block;grid-column:1 / -1;grid-row:2}
+  .video,.video.vert{width:min(100%,calc((100vh - 290px)*16/9))}
 }
 </style>
 </head>
