@@ -45,26 +45,29 @@ footer a{color:#a9a4dd}
 @keyframes pulseinst{0%{box-shadow:0 0 0 0 rgba(29,158,117,.7)}70%{box-shadow:0 0 0 16px rgba(29,158,117,0)}100%{box-shadow:0 0 0 0 rgba(29,158,117,0)}}
 @media (prefers-reduced-motion:reduce){.btn.inst{animation:none}}
 @media (prefers-reduced-motion:reduce){.btn{transition:none}}
-/* Téléphone tenu droit : tout est visible sans défiler (barre de jeu fixe en bas) */
+/* Téléphone tenu droit : la page épouse la hauteur réelle de l'écran, vidéo + 3 boutons visibles sans défiler */
+.video{position:relative}
+.finvideo{position:absolute;top:0;left:0;right:0;bottom:0;background:rgba(10,8,24,.97);display:flex;flex-direction:column;justify-content:center;align-items:stretch;gap:12px;padding:16px;z-index:3}
+.finvideo[hidden]{display:none}
+.finvideo .btn{flex:none;width:100%;min-height:64px;animation:none}
+.finvideo .rev{background:none;border:1px solid rgba(255,255,255,.3);color:#e9e6ff;border-radius:12px;padding:10px;font:500 .95rem 'DM Sans',sans-serif;cursor:pointer}
 @media (max-width:700px) and (orientation:portrait){
-  body{padding:12px 14px 92px;min-height:100vh}
-  main{gap:10px}
-  .logo{width:46px;height:46px;border-radius:12px}
-  h1{font-size:1.8rem}
-  .video{order:2}
-  .boutons{order:3}
-  a.plus{order:4;padding:4px}
-  .accroche{order:5;font-size:.95rem}
-  .video.vert{height:clamp(280px,calc(100vh - 260px),560px)}
-  .btn.solo,.btn.ligne{position:fixed;bottom:12px;width:calc(50% - 21px);flex:none;min-height:58px;padding:8px 10px;font-size:1.02rem;z-index:6}
+  body{padding:8px 12px 6px;height:var(--H,100vh);min-height:0;overflow-x:hidden}
+  main{flex:1 1 auto;min-height:0;margin:0 auto;width:100%;max-width:none;display:grid;gap:8px;align-items:center;
+       grid-template-columns:1fr auto auto 1fr;grid-template-rows:auto minmax(0,1fr) auto auto}
+  .logo{grid-column:2;grid-row:1;width:38px;height:38px;border-radius:10px;margin-right:10px}
+  h1{grid-column:3;grid-row:1;font-size:1.7rem}
+  .accroche{display:none}
+  .video,.video.vert{grid-column:1 / -1;grid-row:2;width:100%;height:100%;min-height:0;aspect-ratio:auto;align-self:stretch}
+  .video video{min-height:0}
+  .boutons{grid-column:1 / -1;grid-row:3;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .btn.solo,.btn.ligne{flex:none;min-height:50px;padding:6px 8px;font-size:1rem}
   .btn.solo small,.btn.ligne small{display:none}
-  .btn.solo{inset-inline-start:14px}
-  .btn.ligne{inset-inline-end:14px}
-  .btn.inst{min-height:56px;padding:8px 12px;font-size:1.1rem}
-  .btn.inst small{font-size:.74rem}
-  body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:86px;background:linear-gradient(to top,#0A0818 80%,rgba(10,8,24,0));z-index:5;pointer-events:none}
+  .btn.inst{grid-column:1 / -1;min-height:46px;padding:6px 10px;font-size:1.05rem}
+  .btn.inst small{font-size:.72rem}
+  a.plus{grid-column:1 / -1;grid-row:4;padding:2px;font-size:.92rem}
+  footer{margin-top:2px;font-size:.7rem}
 }
-@supports (height:1svh){@media (max-width:700px) and (orientation:portrait){.video.vert{height:clamp(280px,calc(100svh - 260px),560px)}}}
 </style>
 </head>
 <body>
@@ -74,7 +77,7 @@ footer a{color:#a9a4dd}
   <p class="accroche">Un thème, des lettres, des mots à former <b>dans son champ lexical</b>.<br>Un jeu de vocabulaire, de sens et de réflexion, seul ou à plusieurs.</p>
 
   <div class="video" id="video">
-    <video controls preload="metadata" playsinline poster="alkamo_video_poster.jpg" title="ALKAMO en 1 minute 25">
+    <video controls preload="metadata" playsinline poster="alkamo_video_poster.jpg" title="ALKAMO en moins de 2 minutes">
       <source src="alkamo_video.mp4" type="video/mp4">
       Votre navigateur ne peut pas lire cette vidéo.
     </video>
@@ -99,10 +102,28 @@ footer a{color:#a9a4dd}
 /* Appli déjà installée : on masque le bouton d'installation */
 (function(){try{
   var app=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
-  if(app){var b=document.getElementById('inst'); if(b) b.style.display='none';}
+  if(app){[].forEach.call(document.querySelectorAll('.btn.inst'),function(b){b.style.display='none';});}
 }catch(e){}})();
 </script>
-  <a class="plus" href="accueil.html">Découvrir le jeu en détail</a>
+  <script>
+/* À la fin de la vidéo : les mêmes boutons apparaissent sur l'image */
+(function(){try{
+  var box=document.getElementById('video'),v=box&&box.querySelector('video'),src=document.querySelector('.boutons');
+  if(!v||!src)return;
+  var ar=(document.documentElement.lang||'').indexOf('ar')===0;
+  var ov=document.createElement('div');ov.className='finvideo';ov.hidden=true;
+  [].forEach.call(src.querySelectorAll('a.btn'),function(a){var c=a.cloneNode(true);c.removeAttribute('id');ov.appendChild(c);});
+  var r=document.createElement('button');r.type='button';r.className='rev';r.textContent=ar?'↻ إعادة المشاهدة':'↻ Revoir la vidéo';
+  r.onclick=function(){ov.hidden=true;v.currentTime=0;v.play();};ov.appendChild(r);
+  box.appendChild(ov);
+  v.addEventListener('ended',function(){ov.hidden=false;});
+  v.addEventListener('play',function(){ov.hidden=true;});
+}catch(e){}})();
+/* Hauteur réelle de l'écran (téléphones) */
+(function(){function s(){document.documentElement.style.setProperty('--H',window.innerHeight+'px');}
+ s();window.addEventListener('resize',s);window.addEventListener('orientationchange',s);})();
+</script>
+<a class="plus" href="accueil.html">Découvrir le jeu en détail</a>
 </main>
 <footer><a href="mentions_legales.html">Mentions légales</a> · <a href="https://alkamo.fr/alkamo-arabe/index_ar.html">عربي</a></footer>
 </body>
