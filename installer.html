@@ -176,7 +176,11 @@ function show(k){
 /* Sur ordinateur : textes adaptés (téléphone -> ordinateur) */
 (function(){
   var ua=navigator.userAgent||'';
-  if(/iPhone|iPad|iPod|Android/i.test(ua)) return;
+  var tel=/iPhone|iPad|iPod|Android|Mobile/i.test(ua)
+    || (navigator.userAgentData && navigator.userAgentData.mobile===true)
+    || (navigator.maxTouchPoints>1 && Math.min(screen.width,screen.height)<900)
+    || (window.matchMedia && matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height)<900);
+  if(tel) return;
   var t='Installe ALKAMO sur ton ordinateur';
   document.title='Installer ALKAMO sur ton ordinateur';
   var h=document.querySelector('h1'); if(h) h.textContent=t;
