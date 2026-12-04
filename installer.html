@@ -172,5 +172,18 @@ function show(k){
   });
 })();
 </script>
+<script>
+/* Sur ordinateur : textes adaptés (téléphone -> ordinateur) */
+(function(){
+  var ua=navigator.userAgent||'';
+  if(/iPhone|iPad|iPod|Android/i.test(ua)) return;
+  var t='Installe ALKAMO sur ton ordinateur';
+  document.title='Installer ALKAMO sur ton ordinateur';
+  var h=document.querySelector('h1'); if(h) h.textContent=t;
+  var ok=document.getElementById('inst-ok'); if(ok) ok.textContent="✅ L'application est installée sur ton ordinateur";
+  var n=document.querySelector('.note'); if(n) n.textContent="C'est tout ! ALKAMO s'ouvre dans sa propre fenêtre et reste dans ton menu Démarrer.";
+  var b=document.getElementById('do-inst'); if(b) b.textContent='💻 Installer maintenant';
+})();
+</script>
 </body>
 </html>
