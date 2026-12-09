@@ -765,7 +765,8 @@
       "CONFORT",
       "RESISTANCE",
       "RESISTANT",
-      "LUNETTES"
+      "LUNETTES",
+      "AMADIS"
     ],
     "CHASSE ET PECHE": [
       "ABAIT",
@@ -1691,6 +1692,7 @@
       "BARGU",
       "BASIC",
       "BASQUE",
+      "AFAR",
       "BAVARD",
       "BAVARDAGE",
       "BAVARDE",
@@ -2147,7 +2149,9 @@
       "YORUBA",
       "ZAK",
       "ZEND",
-      "ZOULOU"
+      "ZOULOU",
+      "ALGOL",
+      "AYMARA"
     ],
     "MAMMIFÈRE": [
       "ABOYER",
@@ -4676,6 +4680,7 @@
       "SILAT",
       "SKATE",
       "SKATING",
+      "SKEET",
       "SKI",
       "SKIEUR",
       "SKIF",
@@ -4807,6 +4812,7 @@
       "ACHOURA",
       "ACOLYTE",
       "ADEPTE",
+      "ADHAN",
       "ADHESION",
       "ADONAI",
       "ADORATION",
@@ -5449,6 +5455,7 @@
       "WAT",
       "WICCA",
       "YANTRA",
+      "YESHIVA",
       "ZAKAT",
       "ZAOUIA",
       "ZELE",
@@ -7298,10 +7305,12 @@
       "XENOCRATE"
     ],
     "MUSIQUE": [
+      "NAY",
       "ACCORD",
       "ACCORDEON",
       "ACCORDER",
       "ACCORDEUR",
+      "NEY",
       "ACOUSTIQUE",
       "AEROBIC",
       "AFFETTO",
@@ -8675,7 +8684,8 @@
       "ZICRAL",
       "ZINC",
       "ZIRCON",
-      "ZIRCONE"
+      "ZIRCONE",
+      "SPIEGEL"
     ],
     "MESURE ET INSTRUMENT": [
       "ABATTEMENT",
@@ -8852,6 +8862,7 @@
       "DECOMPTE",
       "DEFENSE",
       "DEGRE",
+      "BRENT",
       "DEMESURE",
       "DEMI",
       "DENREE",
@@ -15060,7 +15071,6 @@
       "ENCOLURE",
       "ENFILE",
       "ENGRELE",
-      "ENRUBANNE",
       "ENTAILLE",
       "ENTOILAGE",
       "ENTOILE",
@@ -19631,7 +19641,8 @@
       "ZESTE",
       "ZESTER",
       "ZESTEUR",
-      "ŒUF"
+      "ŒUF",
+      "BRIK"
     ],
     "INSTITUTION": [
       "ABOLITION",
@@ -21781,6 +21792,7 @@
       "BACCARA",
       "BADINAGE",
       "BAL",
+      "BABYFOOT",
       "BALANCOIRE",
       "BALLE",
       "BALLON",
@@ -21790,6 +21802,7 @@
       "BASCULE",
       "BASKET",
       "BASTE",
+      "CRAPS",
       "BATAILLE",
       "BATIR",
       "BATON",
@@ -23143,6 +23156,7 @@
       "ALBEDO",
       "ALBENE",
       "ALCOR",
+      "ALGOL",
       "ALIEN",
       "ALIZE",
       "ALPHA",
@@ -23156,6 +23170,7 @@
       "ANGLE",
       "ANNEAU",
       "ANNEE",
+      "ANTARES",
       "ANTENNE",
       "APEX",
       "APHELIE",
@@ -23293,6 +23308,7 @@
       "CUPIDON",
       "CYCLE",
       "CYGNE",
+      "CYGNUS",
       "DANSEUR",
       "DECOLLAGE",
       "DECORATION",
@@ -25397,6 +25413,7 @@
       "BRAISE",
       "BRAS",
       "BRAVOURE",
+      "BRENT",
       "BRULAGE",
       "BRULEUR",
       "BRUT",
@@ -28458,7 +28475,10 @@
       "YOYO",
       "ZAGZIG",
       "ZANZI",
-      "ZUMBA"
+      "ZUMBA",
+      "BABYFOOT",
+      "CRAPS",
+      "SKEET"
     ],
     "TEMPS ET MÉTÉO": [
       "ABAT",
@@ -30024,7 +30044,8 @@
       "ZIPPER",
       "ZONAGE",
       "ZONE",
-      "ZOOM"
+      "ZOOM",
+      "SCRUM"
     ],
     "MATHÉMATIQUES": [
       "ABAQUE",
@@ -38572,7 +38593,23 @@
       "ZAMBIE",
       "ZIMBABWE",
       "ZONAGE",
-      "ZONE"
+      "ZONE",
+      "ASUNCION",
+      "BACHKIRIE",
+      "BOGOTA",
+      "BRASILIA",
+      "DILI",
+      "DJAKARTA",
+      "FUNAFUTI",
+      "GITEGA",
+      "HONIARA",
+      "MASERU",
+      "MBABANE",
+      "MORONI",
+      "NASSAU",
+      "NDJAMENA",
+      "PHNOMPENH",
+      "REYKJAVIK"
     ],
     "MÉDECINE ET ANATOMIE": [
       "ABCES",
@@ -59188,6 +59225,7 @@
       "ALBEDO",
       "ALBENE",
       "ALCOR",
+      "ALGOL",
       "ALIEN",
       "ALIZE",
       "ALPHA",
@@ -59201,6 +59239,7 @@
       "ANGLE",
       "ANNEAU",
       "ANNEE",
+      "ANTARES",
       "ANTENNE",
       "APEX",
       "APHELIE",
@@ -59338,6 +59377,7 @@
       "CUPIDON",
       "CYCLE",
       "CYGNE",
+      "CYGNUS",
       "DANSEUR",
       "DECOLLAGE",
       "DECORATION",
@@ -62813,6 +62853,7 @@
       "ACHOURA",
       "ACOLYTE",
       "ADEPTE",
+      "ADHAN",
       "ADHESION",
       "ADONAI",
       "ADORATION",
@@ -63455,6 +63496,7 @@
       "WAT",
       "WICCA",
       "YANTRA",
+      "YESHIVA",
       "ZAKAT",
       "ZAOUIA",
       "ZELE",
@@ -69651,6 +69693,7 @@
       "SILAT",
       "SKATE",
       "SKATING",
+      "SKEET",
       "SKI",
       "SKIEUR",
       "SKIF",
@@ -71104,6 +71147,7 @@
       "BRAISE",
       "BRAS",
       "BRAVOURE",
+      "BRENT",
       "BRULAGE",
       "BRULEUR",
       "BRUT",
@@ -73966,7 +74010,8 @@
       "ZEBRER",
       "ZIGZAG",
       "ZIP",
-      "ZIPPE"
+      "ZIPPE",
+      "AMADIS"
     ],
     "DIPLOMATIE": [
       "ABDIQUER",
