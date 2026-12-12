@@ -93290,7 +93290,7 @@ function drawCase(silent) {
   G.usedCaseIds.add(c.id);
   G.previousCaseId = c.id;
   G.curCase = c;
-  // Dernière plaque (jeu local) : on compte les tentatives ratées, une par joueur
+  // Dernière plaque (jeu local) : on compte les tentatives ratées, une par joueur (exception : 3 tours de table avant blocage)
   if (!_modeEnLigne && G.playedCaseIds) {
     const restantes = CASES.filter(x => !G.playedCaseIds.has(x.id)).length;
     if (restantes === 1) {
@@ -94630,7 +94630,7 @@ function _garderThemeEnLigne() {
 // ═══════════════════════════════════════════
 function nextTurn() {
   if (_tempsEcoule) { endGame(); return; }
-  if (!_modeEnLigne && G.playedCaseIds && G.lastPlateFails >= G.players.length) { log('🚫 Dernière plaque injouable — jeu bloqué, fin de partie', 'bad'); endGame(); return; }
+  if (!_modeEnLigne && G.playedCaseIds && G.lastPlateFails >= G.players.length * 3) { log('🚫 Dernière plaque injouable après 3 tours de table — jeu bloqué, fin de partie', 'bad'); endGame(); return; }
   G.word = []; G.changeSel = []; G.changeMode = false; G.insertPos = 0;
   G.themeChanged = false;
   setBgUrgent(false);
