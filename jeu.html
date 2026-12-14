@@ -93263,13 +93263,67 @@ function isFree() { return G.curCase?.free === true; }
 // ═══════════════════════════════════════════
 // CASES / THÈMES
 // ═══════════════════════════════════════════
+// ═══════════════════════════════════════════
+// JEU EN LIGNE = JEU PHYSIQUE : table commune aux deux joueurs
+// (cagnotte de lettres, pile de thèmes, plaques jouées, passes) transmise à chaque changement de tour
+// ═══════════════════════════════════════════
+function _nbJoueursRegle() { return _modeEnLigne ? 2 : G.players.length; }
+function _plaquesRestantes() { return G.playedCaseIds ? CASES.filter(x => !G.playedCaseIds.has(x.id)).length : CASES.length; }
+function _communConstruire() {
+  G._communV = (G._communV || 0) + 1;
+  return {
+    v: G._communV,
+    sac: G.letterBag.join(''),
+    bagT: G.caseBag.map(c => c.id),
+    usedT: [...G.usedCaseIds],
+    jouees: G.playedCaseIds ? [...G.playedCaseIds] : [],
+    passes: G.passCount || 0,
+    lastId: G.lastPlateId === undefined ? null : G.lastPlateId,
+    lastFails: G.lastPlateFails || 0
+  };
+}
+window._communActuel = function() { return (typeof G !== 'undefined' && G && G.letterBag) ? _communConstruire() : null; };
+function _communAppliquer(c) {
+  if (!c || !(c.v > (G._communV || 0))) return false;
+  G._communV = c.v;
+  G.letterBag = (c.sac || '').split('').filter(Boolean);
+  G.caseBag = (c.bagT || []).map(id => CASES.find(x => x.id === id)).filter(Boolean);
+  G.usedCaseIds = new Set(c.usedT || []);
+  G.playedCaseIds = new Set(c.jouees || []);
+  G.passCount = c.passes || 0;
+  G.lastPlateId = c.lastId || null;
+  G.lastPlateFails = c.lastFails || 0;
+  return true;
+}
+window._texteFin = function(par, motif) {
+  if (motif === 'bloque') return '🚫<br>Jeu bloqué<br>fin de la partie';
+  if (motif === 'plaques') return '🏁<br>Toutes les plaques sont jouées<br>fin de la partie';
+  if (motif === 'cagnotte') return '🏁<br>Cagnotte de lettres épuisée<br>fin de la partie';
+  if (motif === 'chevalet') return '🏁<br><strong>' + par + '</strong><br>n\'a plus de lettres : fin de la partie';
+  return '🏁<br><strong>' + par + '</strong><br>a mis fin à la partie !';
+};
+// Fin de partie par une règle du jeu (en ligne : prévient aussi l'adversaire et affiche le motif)
+function finirPartie(motif, msg) {
+  if (msg) log(msg, 'bad');
+  window._motifFin = motif; window._parFin = window._nomJoueur || '';
+  if (_modeEnLigne) {
+    const b = document.getElementById('btn-fin-ok');
+    if (b) { b.click(); return; }
+  }
+  endGame();
+}
+// Dernière plaque injouable après 3 tours de table, ou trop de passes : jeu bloqué
+function _jeuBloque() {
+  return !!(G.playedCaseIds && G.lastPlateFails >= _nbJoueursRegle() * 3);
+}
+
 function drawCase(silent) {
   G.themePasses = 0; // nouveau thème : le compteur de passes repart à zéro
   G.themeRecu = false; // un thème fraîchement tiré n'est jamais « reçu » d'un adversaire
   if (G.previousCaseId && G.curCase && G.previousCaseId === G.curCase.id) G.usedCaseIds.delete(G.curCase.id);
   // Reconstruire le sac si vide
   if (G.caseBag.length === 0) {
-    G.caseBag = mkCaseBag(_modeEnLigne ? null : G.playedCaseIds);
+    G.caseBag = mkCaseBag(G.playedCaseIds);
     G.usedCaseIds = new Set();
   }
   // Chercher une case non jouée
@@ -93277,6 +93331,7 @@ function drawCase(silent) {
   const tmp = [];
   while (G.caseBag.length > 0) {
     const candidate = G.caseBag.pop();
+    if (G.playedCaseIds && G.playedCaseIds.has(candidate.id)) continue; // plaque déjà jouée : définitivement retirée
     if (!G.usedCaseIds.has(candidate.id)) { c = candidate; break; }
     tmp.push(candidate);
   }
@@ -93285,13 +93340,15 @@ function drawCase(silent) {
   // Si toutes jouées, reset
   if (!c) {
     G.usedCaseIds = new Set();
+    G.caseBag = G.caseBag.filter(x => !(G.playedCaseIds && G.playedCaseIds.has(x.id)));
+    if (G.caseBag.length === 0) G.caseBag = mkCaseBag(G.playedCaseIds);
     c = G.caseBag.pop() || CASES[0];
   }
   G.usedCaseIds.add(c.id);
   G.previousCaseId = c.id;
   G.curCase = c;
   // Dernière plaque (jeu local) : on compte les tentatives ratées, une par joueur (exception : 3 tours de table avant blocage)
-  if (!_modeEnLigne && G.playedCaseIds) {
+  if (G.playedCaseIds) {
     const restantes = CASES.filter(x => !G.playedCaseIds.has(x.id)).length;
     if (restantes === 1) {
       if (G.lastPlateId === c.id) G.lastPlateFails = (G.lastPlateFails || 0) + 1;
@@ -93335,7 +93392,7 @@ function nouveauTheme() {
   if (_modeEnLigne && !estMonTour()) { flashHorsTour(); return; }
   if (!G.themeRecu) { log('⚠ Changement de thème impossible : il n\'est permis que si le joueur précédent a passé', 'bad'); return; }
   if (G.themeChanged) { log('⚠ Un seul changement par tour !', 'bad'); return; }
-  if (!_modeEnLigne && G.playedCaseIds && CASES.filter(x => !G.playedCaseIds.has(x.id)).length <= 1) { log('⚠ Dernière plaque : le changement de thème n\'est plus possible', 'bad'); return; }
+  if (G.playedCaseIds && CASES.filter(x => !G.playedCaseIds.has(x.id)).length <= 1) { log('⚠ Dernière plaque : le changement de thème n\'est plus possible', 'bad'); return; }
   if (G.themeRecu && G.curCase) { G.caseBag.unshift(G.curCase); G.themeRecu = false; }
   drawCase(false); G.themeChanged = true; majBoutonTheme();
   log('🎲 Case ' + G.curCase.id + ' — ' + G.curCase.th, 'inf');
@@ -94305,30 +94362,26 @@ function _confirmerMotFinalize(word, pIdx) {
   }
   renderHistPanel();
   log(p.name + ' joue "' + word + '" → ' + (ev.score > 0 ? '+'+ev.score+' pts' : 'score annulé'), ev.valid ? 'ok' : 'bad');
-  if (p.letters.length === 0) { endGame(); return; }
-  if (!_modeEnLigne) {
-    if (ev.valid && ev.score > 0 && G.playedCaseIds && G.curCase) G.playedCaseIds.add(G.curCase.id);
-    if (G.letterBag.length === 0) { log('⚠ Cagnotte L épuisée — fin de partie', 'inf'); endGame(); return; }
-    if (G.playedCaseIds && G.playedCaseIds.size >= CASES.length) { log('⚠ Plus de plaques dans la cagnotte T — fin de partie', 'inf'); endGame(); return; }
-  } else if (G.letterBag.length === 0 && G.phase === 'normal') {
-    G.phase = 'final';
-    log('⚠ Cagnotte épuisée — phase finale !', 'inf');
-  }
-  // Sauvegarder le thème AVANT drawCase pour le log
+  // Sauvegarder le thème AVANT toute suite pour le log
   const themePubLie = G.curCase ? (G.curCase.free ? 'MOT LIBRE' : G.curCase.th) : '?';
   const caseIdPubLie = G.curCase ? G.curCase.id : null;
-
-  drawCase(false);
-
+  if (ev.valid && ev.score > 0 && G.playedCaseIds && G.curCase) G.playedCaseIds.add(G.curCase.id);
+  // En ligne : l'adversaire doit voir le mot et le score AVANT toute fin de partie
   if (_modeEnLigne && window._codePartie) {
-    // Publier le mot validé
     if (window.publierAction) {
       window.publierAction(window._codePartie, 'valider', {
         mot: word, pts: ev.score, theme: themePubLie
       });
     }
     if (window.majScore) window.majScore(window._codePartie, window._idJoueur, p.score);
-    // Passer le tour - syncTour gérera le nouveau thème côté J2
+  }
+  // Fins de partie : mêmes règles qu'au jeu physique (local et en ligne)
+  if (p.letters.length === 0) { finirPartie('chevalet'); return; }
+  if (G.letterBag.length === 0) { finirPartie('cagnotte', '⚠ Cagnotte L épuisée — fin de partie'); return; }
+  if (G.playedCaseIds && G.playedCaseIds.size >= CASES.length) { finirPartie('plaques', '⚠ Plus de plaques dans la cagnotte T — fin de partie'); return; }
+
+  if (_modeEnLigne && window._codePartie) {
+    // Passer le tour - syncTour tirera le nouveau thème côté adversaire (pile commune)
     stopTimer();
     if (window._idAdverse && window.passerAuTourSuivant) {
       window.passerAuTourSuivant(window._codePartie, window._idAdverse, G.round + 1, caseIdPubLie);
@@ -94336,6 +94389,7 @@ function _confirmerMotFinalize(word, pIdx) {
     return;
   }
 
+  drawCase(false);
   nextTurn();
 }
 
@@ -94494,7 +94548,7 @@ function passerTour() {
   G.word = []; G.changeSel = []; G.changeMode = false;
   // Règle : si tous les joueurs passent de suite sur le même thème, le thème est remplacé
   G.themePasses = (G.themePasses || 0) + 1;
-  const _nbJ = _modeEnLigne ? 2 : G.players.length;
+  const _nbJ = _nbJoueursRegle();
   const _tousPasse = G.themePasses >= _nbJ;
   const _msgTous = '🔄 Tout le monde a passé : nouveau thème';
   
@@ -94502,15 +94556,21 @@ function passerTour() {
     stopTimer();
     if (window._codePartie && window.publierAction)
       window.publierAction(window._codePartie, 'passer', {});
+    // Règle du jeu physique : trop de passes sans mot = jeu bloqué
+    if (G.passCount >= _nbJ * 3) { finirPartie('bloque', '🚫 Partie bloquée — trop de passes !'); return; }
     if (window._idAdverse && window.passerAuTourSuivant) {
-      if (_tousPasse) {
-        // Tout le monde a passé : le thème n'est pas gardé, un autre sera tiré pour le joueur suivant
+      const _derniereP = G.playedCaseIds && _plaquesRestantes() <= 1;
+      if (_tousPasse && G.curCase && !_derniereP) {
+        // Tout le monde a passé : le thème retourne sous la pile, un autre sera tiré pour le joueur suivant
         G.themePasses = 0;
+        G.caseBag.unshift(G.curCase);
         log(_msgTous, 'inf'); showFloat(_msgTous); afficherAvisPasse(_msgTous);
         window.passerAuTourSuivant(window._codePartie, window._idAdverse, G.round + 1, null, null, 0, true);
       } else {
         // Le thème reste le même : le joueur suivant décide de le jouer ou de le changer
-        window.passerAuTourSuivant(window._codePartie, window._idAdverse, G.round + 1, null, _garderThemeEnLigne(), G.themePasses, false);
+        const _gid = _garderThemeEnLigne();
+        if (_jeuBloque()) { finirPartie('bloque', '🚫 Dernière plaque injouable après 3 tours de table — jeu bloqué, fin de partie'); return; }
+        window.passerAuTourSuivant(window._codePartie, window._idAdverse, G.round + 1, null, _gid, G.themePasses, false);
       }
     }
     return;
@@ -94589,12 +94649,13 @@ function confirmerChange() {
   snd('ok');
   // Un échange de lettres = le thème n'a pas été joué : il compte comme une passe
   G.themePasses = (G.themePasses || 0) + 1;
-  const _nbJ2 = _modeEnLigne ? 2 : G.players.length;
+  const _nbJ2 = _nbJoueursRegle();
   const _tousPasse2 = G.themePasses >= _nbJ2;
   const _msgTous2 = '🔄 Tout le monde a passé : nouveau thème';
   if (_modeEnLigne) {
-    if (_tousPasse2) {
+    if (_tousPasse2 && G.curCase && !(G.playedCaseIds && _plaquesRestantes() <= 1)) {
       G.themePasses = 0;
+      G.caseBag.unshift(G.curCase);
       window._themeGardeId = null; window._themeAutoEnvoi = true;
       log(_msgTous2, 'inf'); showFloat(_msgTous2); afficherAvisPasse(_msgTous2);
     } else {
@@ -94622,6 +94683,13 @@ function _garderThemeEnLigne() {
   const id = G.curCase.id;
   if (G.usedCaseIds) G.usedCaseIds.delete(id);
   if (G.caseBag && !G.caseBag.some(x => x.id === id)) G.caseBag.unshift(G.curCase);
+  if (G.playedCaseIds) {
+    const restantes = CASES.filter(x => !G.playedCaseIds.has(x.id)).length;
+    if (restantes === 1) {
+      if (G.lastPlateId === id) G.lastPlateFails = (G.lastPlateFails || 0) + 1;
+      else { G.lastPlateId = id; G.lastPlateFails = 0; }
+    } else { G.lastPlateId = null; G.lastPlateFails = 0; }
+  }
   return id;
 }
 
@@ -94630,7 +94698,7 @@ function _garderThemeEnLigne() {
 // ═══════════════════════════════════════════
 function nextTurn() {
   if (_tempsEcoule) { endGame(); return; }
-  if (!_modeEnLigne && G.playedCaseIds && G.lastPlateFails >= G.players.length * 3) { log('🚫 Dernière plaque injouable après 3 tours de table — jeu bloqué, fin de partie', 'bad'); endGame(); return; }
+  if (_jeuBloque()) { finirPartie('bloque', '🚫 Dernière plaque injouable après 3 tours de table — jeu bloqué, fin de partie'); return; }
   G.word = []; G.changeSel = []; G.changeMode = false; G.insertPos = 0;
   G.themeChanged = false;
   setBgUrgent(false);
@@ -94839,6 +94907,11 @@ function _afficherEcranFin(sorted) {
     endW.textContent = '🤝 Égalité ! ' + egaux.map(function(p){return p.name;}).join(' & ') + ' — ' + winner.score + ' pts';
   } else {
     endW.textContent = '🏆 ' + winner.name + ' gagne avec ' + winner.score + ' pts !';
+  }
+  if (_modeEnLigne && window._motifFin && window._texteFin) {
+    var _mo = document.getElementById('end-motif');
+    if (!_mo) { _mo = document.createElement('div'); _mo.id = 'end-motif'; _mo.style.cssText = 'margin:8px 0;font-size:.9rem;color:rgba(255,255,255,.75);text-align:center'; endW.parentNode.insertBefore(_mo, endW.nextSibling); }
+    _mo.innerHTML = window._texteFin(window._parFin || window._nomJoueur || '', window._motifFin).replace(/<br>/g, ' — ').replace(/<[^>]+>/g, '');
   }
 
   // Tableau des scores
@@ -95393,24 +95466,39 @@ function startGameEnLigne() {
   const code = window._codePartie || '';
   const estJ1 = window._estCreateur === true;
 
+  CASES = MAQUETTES[_maqActive].cases; // la maquette choisie doit être connue AVANT de construire la pile de thèmes
   G = {
     players: [{ name: nom, score: 0, letters: [], isBot: false }],
     curP: 0, letterBag: mkBag(), caseBag: mkCaseBag(),
     usedCaseIds: new Set(), curCase: null,
     word: [], changeSel: [], changeMode: false, insertPos: null,
     previousCaseId: null, timer: null, timeLeft: 180, timerExpired: false,
-    phase: 'normal', passCount: 0, round: 0, themeChanged: false, themeHistory: []
+    phase: 'normal', passCount: 0, round: 0, themeChanged: false, themeHistory: [],
+    playedCaseIds: new Set(), lastPlateId: null, lastPlateFails: 0, _communV: 0
   };
   CASES = MAQUETTES[_maqActive].cases;
+  window._motifFin = null;
   shuffle(G.letterBag);
-  G.players[0].letters = drawL(10);
+  let _communInit = null;
+  if (estJ1) {
+    // Le créateur distribue les 2 chevalets depuis LA cagnotte commune
+    G.players[0].letters = drawL(10);
+    const _main2 = drawL(10);
+    _communInit = { v: 0, sac: G.letterBag.join(''), main2: _main2.join('') };
+  } else if (window._communInit && window._communInit.main2) {
+    // L'invité reçoit son chevalet et la cagnotte restante du créateur
+    G.letterBag = (window._communInit.sac || '').split('').filter(Boolean);
+    G.players[0].letters = window._communInit.main2.split('').filter(Boolean);
+  } else {
+    G.players[0].letters = drawL(10);
+  }
 
   window._joueurActifId = 'j1';
   window._partieDemar = true;
   window._finPartieRecu = false;
 
   if (estJ1 && window.demarrerPartieFirebase) {
-    window.demarrerPartieFirebase(code, _maqActive, _dureePartie);
+    window.demarrerPartieFirebase(code, _maqActive, _dureePartie, _communInit);
     if (window.ecouterPartieCreateur) window.ecouterPartieCreateur(code);
     if (window.ecouterChat) window.ecouterChat(code);
   }
@@ -95945,6 +96033,7 @@ function syncTour(tour, joueurs, scores) {
   if (estMonTour() && tourChange && tour.action === 'attente_theme') {
     G.word = []; G.changeSel = []; G.changeMode = false;
     G.round++;
+    _communAppliquer(tour.commun); // table commune : cagnotte, pile de thèmes, plaques jouées, passes
     document.getElementById('tmr-exp')?.classList.remove('show');
     const p = G.players[0];
     if (p.letters.length < 10) p.letters.push(...drawL(10 - p.letters.length));
@@ -96218,11 +96307,12 @@ function ajouterMsgTexteLocal(who, texte, moi) {
     try { if (_presenceRef) { remove(_presenceRef); _presenceStatut = null; _presenceTs = 0; } } catch (e) {}
   });
 
-  window.demarrerPartieFirebase = function(code, maquette, duree) {
+  window.demarrerPartieFirebase = function(code, maquette, duree, commun) {
     update(pRef(code), {
       etat: 'en_cours', maquette, duree: duree || 60,
       'tour/joueurActif': 'j1', 'tour/numero': 1,
       'tour/action': 'attente_theme', 'tour/theme': null,
+      commun: commun || null,
       finPartie: null
     });
   };
@@ -96248,6 +96338,8 @@ function ajouterMsgTexteLocal(who, texte, moi) {
       themeAuto: !!themeAuto
     };
     if (lastCaseId) data.lastCaseId = lastCaseId;
+    // Table commune (jeu physique) : cagnotte de lettres, pile de thèmes, plaques jouées, passes
+    try { if (window._communActuel) data.commun = window._communActuel(); } catch (e) {}
     update(ref(db, 'parties/' + code + '/tour'), data);
   };
 
@@ -96267,6 +96359,7 @@ function ajouterMsgTexteLocal(who, texte, moi) {
         window._nomAdverse = d.joueurs && d.joueurs.j1 ? d.joueurs.j1.nom : 'Joueur 1';
         _maqActive = d.maquette;
         if (d.duree) _dureePartie = d.duree;
+        window._communInit = d.commun || null;
         if (typeof startGameEnLigne === 'function') startGameEnLigne();
         if (typeof showChatBtn === 'function') showChatBtn();
         return;
@@ -96280,7 +96373,7 @@ function ajouterMsgTexteLocal(who, texte, moi) {
         if (typeof stopTimer === 'function') stopTimer();
         const fp = d.finPartie || {};
         if (fp.idJoueur && fp.idJoueur !== window._idJoueur) {
-          _afficherNotifFin(fp.par || '?');
+          _afficherNotifFin(fp.par || '?', fp.motif || null);
         }
         return;
       }
@@ -96309,7 +96402,7 @@ function ajouterMsgTexteLocal(who, texte, moi) {
         const fp = d.finPartie || {};
         // Afficher notification seulement si c'est l'adversaire qui a fini
         if (fp.idJoueur && fp.idJoueur !== window._idJoueur) {
-          _afficherNotifFin(fp.par || '?');
+          _afficherNotifFin(fp.par || '?', fp.motif || null);
         }
         return;
       }
@@ -96404,12 +96497,13 @@ function ajouterMsgTexteLocal(who, texte, moi) {
     push(ref(db, 'parties/' + window._codePartie + '/chat'), { type:'texte', joueur:nom, texte, ts: Date.now() });
   };
 
-  function _afficherNotifFin(nom) {
+  function _afficherNotifFin(nom, motif) {
+    if (motif) { window._motifFin = motif; window._parFin = nom; }
     // Utiliser window.stopTimer pour accéder depuis le module Firebase
     if (window.stopTimer) window.stopTimer();
     const notif = document.createElement('div');
     notif.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#C0392B,#8E44AD);color:#fff;padding:28px 40px;border-radius:20px;font-size:1.2rem;font-weight:900;z-index:9999;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.7);min-width:280px;line-height:1.6;';
-    notif.innerHTML = '🏁<br><strong>' + nom + '</strong><br>a mis fin à la partie !';
+    notif.innerHTML = window._texteFin ? window._texteFin(nom, motif) : ('🏁<br><strong>' + nom + '</strong><br>a mis fin à la partie !');
     document.body.appendChild(notif);
     setTimeout(() => {
       notif.remove();
@@ -96482,7 +96576,7 @@ function ajouterMsgTexteLocal(who, texte, moi) {
     update(pRef(code), { 
       etat: 'terminee',
       finPartie: { 
-        par: nom, 
+        par: nom, motif: window._motifFin || null,
         idJoueur: window._idJoueur || 'j1',
         ts: Date.now() 
       }
@@ -96502,7 +96596,8 @@ function ajouterMsgTexteLocal(who, texte, moi) {
       if (typeof stopBgMusic === 'function') stopBgMusic();
       const notif = document.createElement('div');
       notif.style.cssText = 'position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#1D9E75,#534AB7);color:#fff;padding:24px 36px;border-radius:18px;font-size:1.2rem;font-weight:900;z-index:9999;text-align:center;box-shadow:0 8px 32px rgba(0,0,0,.6);min-width:280px;';
-      notif.innerHTML = '🏁 ' + d.par + '<br>a mis fin à la partie !';
+      window._motifFin = d.motif || null; window._parFin = d.par || '';
+      notif.innerHTML = window._texteFin ? window._texteFin(d.par, d.motif) : ('🏁 ' + d.par + '<br>a mis fin à la partie !');
       document.body.appendChild(notif);
       setTimeout(() => {
         notif.remove();
@@ -96754,6 +96849,11 @@ document.addEventListener('DOMContentLoaded', function() {
       } else {
         endW.textContent = '🏆 ' + joueurs[0].name + ' gagne avec ' + joueurs[0].score + ' pts !';
       }
+      if (_modeEnLigne && window._motifFin && window._texteFin) {
+        var _mo = document.getElementById('end-motif');
+        if (!_mo) { _mo = document.createElement('div'); _mo.id = 'end-motif'; _mo.style.cssText = 'margin:8px 0;font-size:.9rem;color:rgba(255,255,255,.75);text-align:center'; endW.parentNode.insertBefore(_mo, endW.nextSibling); }
+        _mo.innerHTML = window._texteFin(window._parFin || window._nomJoueur || '', window._motifFin).replace(/<br>/g, ' — ').replace(/<[^>]+>/g, '');
+      }
     }
 
     if (sc) {
@@ -96924,26 +97024,20 @@ function traiterReponseDefi(accepte) {
   G.previousCaseId = null;
   renderAll(); renderHistPanel();
 
-  if (p.letters.length === 0) { endGame(); return; }
-  if (!_modeEnLigne) {
-    if (accepte && G.playedCaseIds && G.curCase) G.playedCaseIds.add(G.curCase.id);
-    if (G.letterBag.length === 0) { log('⚠ Cagnotte L épuisée — fin de partie', 'inf'); endGame(); return; }
-    if (G.playedCaseIds && G.playedCaseIds.size >= CASES.length) { log('⚠ Plus de plaques dans la cagnotte T — fin de partie', 'inf'); endGame(); return; }
-  } else if (G.letterBag.length === 0 && G.phase === 'normal') {
-    G.phase = 'final';
-    log('⚠ Cagnotte épuisée — phase finale !', 'inf');
-  }
-
   const themePubLie = G.curCase ? (G.curCase.free ? 'MOT LIBRE' : G.curCase.th) : '?';
   const caseIdPubLie = G.curCase ? G.curCase.id : null;
-
-  drawCase(false);
-
+  if (accepte && G.playedCaseIds && G.curCase) G.playedCaseIds.add(G.curCase.id);
   if (_modeEnLigne && window._codePartie) {
     if (accepte && window.publierAction) {
       window.publierAction(window._codePartie, 'valider', { mot: word, pts: score, theme: themePubLie });
     }
     if (accepte && window.majScore) window.majScore(window._codePartie, window._idJoueur, p.score);
+  }
+  if (p.letters.length === 0) { finirPartie('chevalet'); return; }
+  if (G.letterBag.length === 0) { finirPartie('cagnotte', '⚠ Cagnotte L épuisée — fin de partie'); return; }
+  if (G.playedCaseIds && G.playedCaseIds.size >= CASES.length) { finirPartie('plaques', '⚠ Plus de plaques dans la cagnotte T — fin de partie'); return; }
+
+  if (_modeEnLigne && window._codePartie) {
     stopTimer();
     if (window._idAdverse && window.passerAuTourSuivant) {
       window.passerAuTourSuivant(window._codePartie, window._idAdverse, G.round + 1, caseIdPubLie);
@@ -96951,6 +97045,7 @@ function traiterReponseDefi(accepte) {
     return;
   }
 
+  drawCase(false);
   nextTurn();
 }
 </script>
